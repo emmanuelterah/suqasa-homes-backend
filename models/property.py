@@ -1,0 +1,24 @@
+from .dbmodels import db
+class Property(db.Model):
+    _tablename_ = 'property'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    maintenance_id = db.Column(db.Integer, db.ForeignKey('maintenance.id'), nullable=True)
+    request_date = db.Column(db.Time, nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    status = db.Column(db.String(255), nullable=False)
+    bedrooms = db.Column(db.String(255), nullable=False)
+    price = db.Column(db.Integer, nullable=False)
+    image = db.Column(db.String(255), nullable=True)
+    size = db.Column(db.Integer, nullable=False)
+    location = db.Column(db.String(255), nullable=False)
+    leaseagreement_id = db.Column(db.Integer, db.ForeignKey('leaseagreements.id'), nullable=True)
+    contact = db.Column(db.Integer, nullable=False)
+
+    maintenances = db.relationship('Maintenance', backref='property', lazy=True)
+    leaseagreements = db.relationship('LeaseAgreement', backref='property', lazy=True)
+    payments = db.relationship('Payments', backref='property', lazy=True)
+
+    def _repr_(self):
+        return f'<Property {self.description}>'
