@@ -1,6 +1,6 @@
 from .dbmodels import db
 class User(db.Model):
-    _tablename_ = 'user'
+    __tablename__ = 'user'
     
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(255), nullable=False)
@@ -13,7 +13,7 @@ class User(db.Model):
     location = db.Column(db.String(255), nullable=True)
 
     properties = db.relationship('Property', backref='owner', lazy=True)
-    maintenances = db.relationship('Maintenance', backref='user', lazy=True)
+    # maintenances = db.relationship('Maintenance', backref='user', lazy=True)
     leaseagreements = db.relationship('LeaseAgreement', backref='user', lazy=True)
     payments = db.relationship('Payments', backref='user', lazy=True)
 

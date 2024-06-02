@@ -1,11 +1,11 @@
 from .dbmodels import db
 class Property(db.Model):
-    _tablename_ = 'property'
+    __tablename__ = 'property'
     
     id = db.Column(db.Integer, primary_key=True)
     maintenance_id = db.Column(db.Integer, db.ForeignKey('maintenance.id'), nullable=True)
     request_date = db.Column(db.Time, nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    landlord_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     description = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(255), nullable=False)
     bedrooms = db.Column(db.String(255), nullable=False)
@@ -19,6 +19,7 @@ class Property(db.Model):
     maintenances = db.relationship('Maintenance', backref='property', lazy=True)
     leaseagreements = db.relationship('LeaseAgreement', backref='property', lazy=True)
     payments = db.relationship('Payments', backref='property', lazy=True)
+    landlord = db.relationship("User", foreign_keys=[landlord_id])
 
     def _repr_(self):
         return f'<Property {self.description}>'
