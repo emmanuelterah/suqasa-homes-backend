@@ -1,53 +1,502 @@
-from datetime import datetime, time
-from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
-from app import app
+# # # # # # # # from datetime import datetime
+# # # # # # # # from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+# # # # # # # # from app import app
 
-def seed_data():
-    with app.app_context():
-        # Drop and create all tables
-        db.drop_all()
-        db.create_all()
+# # # # # # # # def seed_data():
+# # # # # # # #     with app.app_context():
+# # # # # # # #         db.create_all()
 
-        # Create Users
-        user1 = User(username='Enock_kibet', email='john@example.com', user_role='tenant', password='***REMOVED***', contact=1234567890)
-        user2 = User(username='emmanuel_nyaanga', email='jane@example.com', user_role='tenant', password='***REMOVED***', contact=1234567891)
-        user3 = User(username='admin', email='admin@example.com', user_role='admin', password='***REMOVED***', contact=1234567892)
+# # # # # # # #         # Create Users
+# # # # # # # #         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890)
+# # # # # # # #         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210)
 
-        # Create Staff
-        staff1 = Staff(name='Derrick joshua', contact=9876543210, occupation='Electrician', maintenance_id=1)
-        staff2 = Staff(name='kyrie irving', contact=9876543211, occupation='Plumber', maintenance_id=2)
+# # # # # # # #         # Create Property
+# # # # # # # #         property1 = Property(request_date=datetime.now().time(), landlord_id=2, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, size=850, location="Downtown", contact=9876543210)
 
-        # Create Properties
-        property1 = Property(request_date=time(14, 0), user_id=1, description='2BHK Apartment', status='available', bedrooms='2', price=1200, size=800, location='Downtown', contact=1234567890)
-        property2 = Property(request_date=time(14, 30), user_id=2, description='3BHK House', status='available', bedrooms='3', price=1800, size=1200, location='Uptown', contact=1234567891)
+# # # # # # # #         # Create Lease Agreement
+# # # # # # # #         lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=1, rentamount=1200, property_id=1)
 
-        # Add Users and Properties to the session
-        db.session.add_all([user1, user2, user3, property1, property2])
+# # # # # # # #         # Create Payments
+# # # # # # # #         payment1 = Payments(title="January Rent", tenant_id=1, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), payment_id=1, leaseagreement_id=1, paymentmethod=1, property_id=1)
 
-        # Commit Users and Properties to get their IDs
-        db.session.commit()
+# # # # # # # #         # Create Maintenance Request
+# # # # # # # #         maintenance1 = Maintenance(property_id=1, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending")
 
-        # Create Lease Agreements
-        leaseagreement1 = LeaseAgreement(username='john_doe', role='tenant', startdate=datetime(2023, 1, 1), enddate=datetime(2023, 12, 31), rentamount=1200, property_id=property1.id)
-        leaseagreement2 = LeaseAgreement(username='jane_smith', role='tenant', startdate=datetime(2023, 2, 1), enddate=datetime(2024, 1, 31), rentamount=1800, property_id=property2.id)
+# # # # # # # #         # Create Staff
+# # # # # # # #         staff1 = Staff(name="Mike Johnson", contact=5551234567, occupation="Plumber", maintenance_id=1)
 
-        # Create Payments
-        payment1 = Payments(title='Rent for January', tenant_id=user1.id, paymentamount=1200, payment_date=datetime(2023, 1, 1), payment_id=1, leaseagreement_id=leaseagreement1.id, paymentmethod=1, property_id=property1.id)
-        payment2 = Payments(title='Rent for February', tenant_id=user2.id, paymentamount=1800, payment_date=datetime(2023, 2, 1), payment_id=2, leaseagreement_id=leaseagreement2.id, paymentmethod=1, property_id=property2.id)
+# # # # # # # #         db.session.add(user1)
+# # # # # # # #         db.session.add(user2)
+# # # # # # # #         db.session.add(property1)
+# # # # # # # #         db.session.add(lease_agreement1)
+# # # # # # # #         db.session.add(payment1)
+# # # # # # # #         db.session.add(maintenance1)
+# # # # # # # #         db.session.add(staff1)
 
-        # Create Maintenance Requests
-        maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 3, 15), description='Leaky faucet in the kitchen', status='pending', user_id=user1.id, staff_id=staff2.id)
-        maintenance2 = Maintenance(property_id=property2.id, request_date=datetime(2023, 4, 20), description='Electrical issue in the living room', status='completed', user_id=user2.id, staff_id=staff1.id)
+# # # # # # # #         db.session.commit()
 
-        # Add all instances to the session
-        db.session.add_all([leaseagreement1, leaseagreement2, payment1, payment2, maintenance1, maintenance2, staff1, staff2])
+# # # # # # # # if __name__ == '__main__':
+# # # # # # # #     seed_data()
 
-        # Commit the session
-        db.session.commit()
-        
 
-        print("Database seeded!")
-        db.session.close()
+# # # # # # # from datetime import datetime
+# # # # # # # from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+# # # # # # # from app import app
+
+# # # # # # # def seed_data():
+# # # # # # #     with app.app_context():
+# # # # # # #         db.create_all()
+
+# # # # # # #         # Create Users
+# # # # # # #         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890)
+# # # # # # #         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210)
+
+# # # # # # #         # Add Users to the session
+# # # # # # #         db.session.add(user1)
+# # # # # # #         db.session.add(user2)
+# # # # # # #         db.session.commit()
+
+# # # # # # #         # Create Property
+# # # # # # #         property1 = Property(request_date=datetime.now().time(), landlord_id=user2.id, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, size=850, location="Downtown", contact=9876543210)
+
+# # # # # # #         # Add Property to the session
+# # # # # # #         db.session.add(property1)
+# # # # # # #         db.session.commit()
+
+# # # # # # #         # Create Lease Agreement
+# # # # # # #         lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=user1.id, rentamount=1200, property_id=property1.id)
+
+# # # # # # #         # Add Lease Agreement to the session
+# # # # # # #         db.session.add(lease_agreement1)
+# # # # # # #         db.session.commit()
+
+# # # # # # #         # Create Payments
+# # # # # # #         payment1 = Payments(title="January Rent", tenant_id=user1.id, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), payment_id=1, leaseagreement_id=lease_agreement1.id, paymentmethod=1, property_id=property1.id)
+
+# # # # # # #         # Add Payments to the session
+# # # # # # #         db.session.add(payment1)
+# # # # # # #         db.session.commit()
+
+# # # # # # #         # Create Maintenance Request
+# # # # # # #         maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending")
+
+# # # # # # #         # Add Maintenance to the session
+# # # # # # #         db.session.add(maintenance1)
+# # # # # # #         db.session.commit()
+
+# # # # # # #         # Create Staff
+# # # # # # #         staff1 = Staff(name="Mike Johnson", contact=5551234567, occupation="Plumber", maintenance_id=maintenance1.id)
+
+# # # # # # #         # Add Staff to the session
+# # # # # # #         db.session.add(staff1)
+# # # # # # #         db.session.commit()
+
+# # # # # # # if __name__ == '__main__':
+# # # # # # #     seed_data()
+
+
+# # # # # # from datetime import datetime
+# # # # # # from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+# # # # # # from app import app
+
+# # # # # # def seed_data():
+# # # # # #     with app.app_context():
+# # # # # #         db.create_all()
+
+# # # # # #         # Create Users
+# # # # # #         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890)
+# # # # # #         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210)
+
+# # # # # #         # Add Users to the session
+# # # # # #         db.session.add(user1)
+# # # # # #         db.session.add(user2)
+# # # # # #         db.session.commit()
+
+# # # # # #         # Create Property
+# # # # # #         property1 = Property(request_date=datetime.now().time(), landlord_id=user2.id, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, size=850, location="Downtown", contact=9876543210)
+
+# # # # # #         # Add Property to the session
+# # # # # #         db.session.add(property1)
+# # # # # #         db.session.commit()
+
+# # # # # #         # Create Lease Agreement
+# # # # # #         lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=user1.id, rentamount=1200, property_id=property1.id)
+
+# # # # # #         # Add Lease Agreement to the session
+# # # # # #         db.session.add(lease_agreement1)
+# # # # # #         db.session.commit()
+
+# # # # # #         # Create Payments
+# # # # # #         payment1 = Payments(title="January Rent", tenant_id=user1.id, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), payment_id=1, leaseagreement_id=lease_agreement1.id, paymentmethod=1, property_id=property1.id)
+
+# # # # # #         # Add Payments to the session
+# # # # # #         db.session.add(payment1)
+# # # # # #         db.session.commit()
+
+# # # # # #         # Create Maintenance Request
+# # # # # #         maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending")
+
+# # # # # #         # Add Maintenance to the session
+# # # # # #         db.session.add(maintenance1)
+# # # # # #         db.session.commit()
+
+# # # # # #         # Create Staff
+# # # # # #         staff1 = Staff(name="Mike Johnson", contact=5551234567, occupation="Plumber", maintenance_id=maintenance1.id)
+
+# # # # # #         # Add Staff to the session
+# # # # # #         db.session.add(staff1)
+# # # # # #         db.session.commit()
+
+# # # # # # if __name__ == '__main__':
+# # # # # #     seed_data()
+
+
+# # # # # from datetime import datetime
+# # # # # from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+# # # # # from app import app
+
+# # # # # def seed_data():
+# # # # #     with app.app_context():
+# # # # #         db.create_all()
+
+# # # # #         # Create Users
+# # # # #         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890)
+# # # # #         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210)
+
+# # # # #         # Add Users to the session
+# # # # #         db.session.add(user1)
+# # # # #         db.session.add(user2)
+# # # # #         db.session.commit()
+
+# # # # #         # Create Property
+# # # # #         property1 = Property(request_date=datetime.now().time(), landlord_id=user2.id, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, size=850, location="Downtown", contact=9876543210)
+
+# # # # #         # Add Property to the session
+# # # # #         db.session.add(property1)
+# # # # #         db.session.commit()
+
+# # # # #         # Create Lease Agreement
+# # # # #         lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=user1.id, rentamount=1200, property_id=property1.id)
+
+# # # # #         # Add Lease Agreement to the session
+# # # # #         db.session.add(lease_agreement1)
+# # # # #         db.session.commit()
+
+# # # # #         # Create Payments
+# # # # #         payment1 = Payments(title="January Rent", tenant_id=user1.id, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), payment_id=1, leaseagreement_id=lease_agreement1.id, paymentmethod=1, property_id=property1.id)
+
+# # # # #         # Add Payments to the session
+# # # # #         db.session.add(payment1)
+# # # # #         db.session.commit()
+
+# # # # #         # Create Maintenance Request
+# # # # #         maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending")
+
+# # # # #         # Add Maintenance to the session
+# # # # #         db.session.add(maintenance1)
+# # # # #         db.session.commit()
+
+# # # # #         # Create Staff
+# # # # #         staff1 = Staff(name="Mike Johnson", contact=5551234567, occupation="Plumber", maintenance_id=maintenance1.id)
+
+# # # # #         # Add Staff to the session
+# # # # #         db.session.add(staff1)
+# # # # #         db.session.commit()
+
+# # # # # if __name__ == '__main__':
+# # # # #     seed_data()
+
+
+# # # # from datetime import datetime
+# # # # from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+# # # # from app import app
+
+# # # # def seed_data():
+# # # #     with app.app_context():
+# # # #         db.create_all()
+
+# # # #         # Create Users
+# # # #         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890)
+# # # #         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210)
+
+# # # #         # Add Users to the session
+# # # #         db.session.add(user1)
+# # # #         db.session.add(user2)
+# # # #         db.session.commit()
+
+# # # #         # Create Property
+# # # #         property1 = Property(request_date=datetime.now().time(), landlord_id=user2.id, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, size=850, location="Downtown", contact=9876543210)
+
+# # # #         # Add Property to the session
+# # # #         db.session.add(property1)
+# # # #         db.session.commit()
+
+# # # #         # Create Lease Agreement
+# # # #         lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=user1.id, rentamount=1200, property_id=property1.id)
+
+# # # #         # Add Lease Agreement to the session
+# # # #         db.session.add(lease_agreement1)
+# # # #         db.session.commit()
+
+# # # #         # Create Payments
+# # # #         payment1 = Payments(title="January Rent", tenant_id=user1.id, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), leaseagreement_id=lease_agreement1.id, paymentmethod=1, property_id=property1.id)
+
+# # # #         # Add Payments to the session
+# # # #         db.session.add(payment1)
+# # # #         db.session.commit()
+
+# # # #         # Create Maintenance Request
+# # # #         maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending")
+
+# # # #         # Add Maintenance to the session
+# # # #         db.session.add(maintenance1)
+# # # #         db.session.commit()
+
+# # # #         # Create Staff
+# # # #         staff1 = Staff(name="Mike Johnson", contact=5551234567, occupation="Plumber", maintenance_id=maintenance1.id)
+
+# # # #         # Add Staff to the session
+# # # #         db.session.add(staff1)
+# # # #         db.session.commit()
+
+# # # # if __name__ == '__main__':
+# # # #     seed_data()
+
+
+# # # from datetime import datetime
+# # # from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+# # # from app import app
+
+# # # def seed_data():
+# # #     with app.app_context():
+# # #         db.create_all()
+
+# # #         # Create Users
+# # #         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890)
+# # #         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210)
+
+# # #         # Add Users to the session
+# # #         db.session.add(user1)
+# # #         db.session.add(user2)
+# # #         db.session.commit()
+
+# # #         # Create Property
+# # #         property1 = Property(request_date=datetime.now().time(), landlord_id=user2.id, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, size=850, location="Downtown", contact=9876543210)
+
+# # #         # Add Property to the session
+# # #         db.session.add(property1)
+# # #         db.session.commit()
+
+# # #         # Create Lease Agreement
+# # #         lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=user1.id, rentamount=1200, property_id=property1.id)
+
+# # #         # Add Lease Agreement to the session
+# # #         db.session.add(lease_agreement1)
+# # #         db.session.commit()
+
+# # #         # Create Payments
+# # #         payment1 = Payments(title="January Rent", tenant_id=user1.id, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), leaseagreement_id=lease_agreement1.id, paymentmethod=1, property_id=property1.id)
+
+# # #         # Add Payments to the session
+# # #         db.session.add(payment1)
+# # #         db.session.commit()
+
+# # #         # Create Maintenance Request
+# # #         maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending")
+
+# # #         # Add Maintenance to the session
+# # #         db.session.add(maintenance1)
+# # #         db.session.commit()
+
+# # #         # Create Staff
+# # #         staff1 = Staff(name="Mike Johnson", contact=5551234567, occupation="Plumber", maintenance_id=maintenance1.id)
+
+# # #         # Add Staff to the session
+# # #         db.session.add(staff1)
+# # #         db.session.commit()
+
+# # # if __name__ == '__main__':
+# # #     seed_data()
+
+
+# # from datetime import datetime
+# # from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+# # from app import app
+
+# # def seed_data():
+# #     with app.app_context():
+# #         db.create_all()
+
+# #         # Create Users
+# #         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890)
+# #         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210)
+
+# #         # Add Users to the session
+# #         db.session.add(user1)
+# #         db.session.add(user2)
+# #         db.session.commit()
+
+# #         # Create Property
+# #         property1 = Property(landlord_id=user2.id, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, size=850, location="Downtown", contact=9876543210)
+
+# #         # Add Property to the session
+# #         db.session.add(property1)
+# #         db.session.commit()
+
+# #         # Create Lease Agreement
+# #         lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=user1.id, rentamount=1200, property_id=property1.id)
+
+# #         # Add Lease Agreement to the session
+# #         db.session.add(lease_agreement1)
+# #         db.session.commit()
+
+# #         # Create Payments
+# #         payment1 = Payments(title="January Rent", tenant_id=user1.id, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), leaseagreement_id=lease_agreement1.id, paymentmethod=1, property_id=property1.id)
+
+# #         # Add Payments to the session
+# #         db.session.add(payment1)
+# #         db.session.commit()
+
+# #         # Create Maintenance Request
+# #         maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending")
+
+# #         # Add Maintenance to the session
+# #         db.session.add(maintenance1)
+# #         db.session.commit()
+
+# #         # Create Staff
+# #         staff1 = Staff(name="Mike Johnson", contact=5551234567, occupation="Plumber", maintenance_id=maintenance1.id)
+
+# #         # Add Staff to the session
+# #         db.session.add(staff1)
+# #         db.session.commit()
+
+# # if __name__ == '__main__':
+# #     seed_data()
+
+
+# from datetime import datetime
+# from models.dbmodels import db, User, Property, Maintenance, LeaseAgreement, Payments
+# from app import app
+
+# def clear_data():
+#     """
+#     Delete all existing records from database tables.
+#     """
+#     db.session.query(User).delete()
+#     db.session.query(Staff).delete()
+#     db.session.query(Property).delete()
+#     db.session.query(Maintenance).delete()
+#     db.session.query(LeaseAgreement).delete()
+#     db.session.query(Payments).delete()
+#     db.session.commit()
+# def seed_data():
+#     with app.app_context():
+#         db.create_all()
+
+#         # Create Users
+#         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890 ,image="https://media.istockphoto.com/id/1455038582/photo/rain-drop.webp?b=1&s=170667a&w=0&k=20&c=0czyea70W_dp0R70hJE4m1ljfmb4qgXhj_j6Rj9NsuY=" , description="Wazimu", location="Nairobi")
+#         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210, image= "https://media.istockphoto.com/id/1937268969/photo/abstract-explosion-of-peony-flower.webp?b=1&s=170667a&w=0&k=20&c=gDuDzOq3JmkHICeGkiMvwli0YW_xbjDDPA4YFSqwstc=", description="Crazy", location="Kisumu") 
+
+#         # Add Users to the session
+#         db.session.add(user1)
+#         db.session.add(user2)
+#         db.session.commit()
+
+#         # Create Property
+#         property1 = Property(landlord_id=user2.id, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, size=850, location="Downtown", contact=9876543210)
+
+#         # Add Property to the session
+#         db.session.add(property1)
+#         db.session.commit()
+
+#         # Create Lease Agreement
+#         lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=user1.id, rentamount=1200, property_id=property1.id)
+
+#         # Add Lease Agreement to the session
+#         db.session.add(lease_agreement1)
+#         db.session.commit()
+
+#         # Create Payments
+#         payment1 = Payments(title="January Rent", tenant_id=user1.id, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), leaseagreement_id=lease_agreement1.id, paymentmethod=1, property_id=property1.id)
+
+#         # Add Payments to the session
+#         db.session.add(payment1)
+#         db.session.commit()
+
+#         # Create Maintenance Request
+#         maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending")
+
+#         # Add Maintenance to the session
+#         db.session.add(maintenance1)
+#         db.session.commit()
+# clear_data()
 
 # if __name__ == '__main__':
 #     seed_data()
+
+from datetime import datetime
+from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+from app import app
+
+def clear_data():
+    """
+    Delete all existing records from database tables.
+    """
+    with app.app_context():
+        db.session.query(User).delete()
+        db.session.query(Staff).delete()
+        db.session.query(Property).delete()
+        db.session.query(Maintenance).delete()
+        db.session.query(LeaseAgreement).delete()
+        db.session.query(Payments).delete()
+        db.session.commit()
+def seed_data():
+    with app.app_context():
+        # Create Users
+        user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890 ,image="https://media.istockphoto.com/id/1455038582/photo/rain-drop.webp?b=1&s=170667a&w=0&k=20&c=0czyea70W_dp0R70hJE4m1ljfmb4qgXhj_j6Rj9NsuY=" , description="Wazimu", location="Nairobi")
+        user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210, image= "https://media.istockphoto.com/id/1937268969/photo/abstract-explosion-of-peony-flower.webp?b=1&s=170667a&w=0&k=20&c=gDuDzOq3JmkHICeGkiMvwli0YW_xbjDDPA4YFSqwstc=", description="Crazy", location="Kisumu") 
+
+        # Add Users to the session
+        db.session.add(user1)
+        db.session.add(user2)
+        db.session.commit()
+
+        staff1=Staff(name="Eliab",role="Landlord",contact=254719268299)
+        staff2=Staff(name="Karan",role="Tenant",contact=254712345623)
+        # Add Users to the session
+        db.session.add(staff1)
+        db.session.add(staff2)
+        db.session.commit()
+
+        # Create Property
+        property1 = Property(landlord_id=user2.id, description="Cozy apartment in the city center", status="available", bedrooms="2", price=1200, image="https://media.istockphoto.com/id/1455038582/photo/rain-drop.webp?b=1&s=170667a&w=0&k=20&c=0czyea70W_dp0R70hJE4m1ljfmb4qgXhj_j6Rj9NsuY=", size=850, location="Downtown", contact=9876543210)
+
+        # Add Property to the session
+        db.session.add(property1)
+        db.session.commit()
+
+        # Create Lease Agreement
+        lease_agreement1 = LeaseAgreement(username="john_doe", role="tenant", startdate=datetime(2023, 1, 1), enddate=datetime(2024, 1, 1), tenant_id=user1.id, rentamount=1200, property_id=property1.id)
+
+        # Add Lease Agreement to the session
+        db.session.add(lease_agreement1)
+        db.session.commit()
+
+        # Create Payments
+        payment1 = Payments(title="January Rent", tenant_id=user1.id, paymentamount=1200.0, payment_date=datetime(2023, 1, 5), leaseagreement_id=lease_agreement1.id, paymentmethod=1, property_id=property1.id)
+
+        # Add Payments to the session
+        db.session.add(payment1)
+        db.session.commit()
+
+        # Create Maintenance Request
+        maintenance1 = Maintenance(property_id=property1.id, request_date=datetime(2023, 2, 15), description="Leaky faucet in the kitchen", status="pending", staff_id=staff1.id)
+
+        # Add Maintenance to the session
+        db.session.add(maintenance1)
+        db.session.commit()
+
+if __name__ == '__main__':
+    clear_data()
+    seed_data()
