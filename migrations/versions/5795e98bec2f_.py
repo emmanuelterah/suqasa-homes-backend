@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: 3cf4e7a0524f
+Revision ID: 5795e98bec2f
 Revises: 
-Create Date: 2024-06-06 23:24:36.623564
+Create Date: 2024-06-08 01:39:56.130180
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '3cf4e7a0524f'
+revision = '5795e98bec2f'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -32,9 +32,10 @@ def upgrade():
     sa.Column('user_role', sa.String(length=255), nullable=False),
     sa.Column('password', sa.Text(), nullable=False),
     sa.Column('contact', sa.Integer(), nullable=False),
-    sa.Column('image', sa.String(length=255), nullable=True),
-    sa.Column('description', sa.Text(), nullable=True),
-    sa.Column('location', sa.String(length=255), nullable=True),
+    sa.Column('image', sa.String(length=255), nullable=False),
+    sa.Column('description', sa.Text(), nullable=False),
+    sa.Column('location', sa.String(length=255), nullable=False),
+    sa.Column('status', sa.String(length=20), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('property',
@@ -44,7 +45,7 @@ def upgrade():
     sa.Column('status', sa.String(length=255), nullable=False),
     sa.Column('bedrooms', sa.String(length=255), nullable=False),
     sa.Column('price', sa.Integer(), nullable=False),
-    sa.Column('image', sa.String(length=255), nullable=True),
+    sa.Column('image', sa.String(length=255), nullable=False),
     sa.Column('size', sa.Integer(), nullable=False),
     sa.Column('location', sa.String(length=255), nullable=False),
     sa.Column('contact', sa.Integer(), nullable=False),
@@ -70,7 +71,7 @@ def upgrade():
     sa.Column('request_date', sa.DateTime(), nullable=False),
     sa.Column('description', sa.Text(), nullable=False),
     sa.Column('status', sa.String(length=255), nullable=False),
-    sa.Column('staff_id', sa.Integer(), nullable=True),
+    sa.Column('staff_id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['property_id'], ['property.id'], name='fk_maintenance_property_id'),
     sa.ForeignKeyConstraint(['staff_id'], ['staff.id'], name='fk_maintenance_staff_id'),
     sa.PrimaryKeyConstraint('id')

@@ -79,10 +79,11 @@ class User(db.Model):
     image = db.Column(db.String(255), nullable=False)
     description = db.Column(db.Text, nullable=False)
     location = db.Column(db.String(255), nullable=False)
+    status = db.Column(db.String(20), default='active')  # Default status is 'active'
 
     properties = db.relationship('Property', backref='owner', lazy=True)
     leaseagreements = db.relationship('LeaseAgreement', backref='user', lazy=True)
     payments = db.relationship('Payments', backref='user', lazy=True)
 
     def __repr__(self):
-        return f'<User {self.username}>'
+        return f'<User ({self.username}, {self.email}, {self.user_role}>'
