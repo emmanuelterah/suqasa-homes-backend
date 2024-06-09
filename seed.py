@@ -1,6 +1,6 @@
 
 from datetime import datetime
-from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments
+from models.dbmodels import db, User, Staff, Property, Maintenance, LeaseAgreement, Payments, PropertyImage
 from app import app
 
 def clear_data():

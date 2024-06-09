@@ -15,7 +15,7 @@ class User(db.Model):
     description = db.Column(db.Text, nullable=False)
     location = db.Column(db.String(255), nullable=False)
 
-    properties = db.relationship('Property', backref='owner', lazy=True)
+    # properties = db.relationship('Property', backref='landlord', lazy=True)
     leaseagreements = db.relationship('LeaseAgreement', backref='user', lazy=True)
     payments = db.relationship('Payments', backref='user', lazy=True)
 

@@ -8,6 +8,7 @@ class Staff(db.Model):
     name = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(255), nullable=False)
     contact = db.Column(db.Integer, nullable=False)
+    maintenance_id = db.Column(db.Integer, nullable=False)
     
     maintenances = db.relationship('Maintenance', back_populates='staff')  # Add this line for the relationship
 

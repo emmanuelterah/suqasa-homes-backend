@@ -12,10 +12,12 @@ class LeaseAgreement(db.Model):
     tenant_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     rentamount = db.Column(db.Float, nullable=False)
     property_id = db.Column(db.Integer, db.ForeignKey('property.id'), nullable=False)
+    payment_id = db.Column(db.Integer, db.ForeignKey('payments.id'), nullable=True)
 
     # tenant = db.relationship('User', foreign_keys=[tenant_id])
     tenant = db.relationship('User', back_populates='leaseagreements', overlaps="user, leaseagreements")
-    property = db.relationship('Property', foreign_keys=[property_id])
+    property = db.relationship('Property', back_populates='leaseagreements')
+    payments = db.relationship('Payments', foreign_keys=[payment_id])
 
     def __repr__(self):
         return f'<LeaseAgreement {self.username}>'

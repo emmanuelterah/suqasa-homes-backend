@@ -19,7 +19,7 @@ class Property(db.Model):
     discount = db.Column(db.Float, nullable=True, default=0.0)
 
     maintenances = db.relationship('Maintenance', back_populates='property', foreign_keys='Maintenance.property_id')
-    payments = db.relationship('Payments', backref='properties', lazy=True, foreign_keys='Payments.property_id')
+    # payments = db.relationship('Payments', backref='properties', lazy=True, foreign_keys='Payments.property_id')
     landlord = db.relationship('User', back_populates='property', overlaps="user, property")
     leaseagreements = db.relationship('LeaseAgreement', backref='properties', lazy=True, foreign_keys='LeaseAgreement.property_id')
     images = db.relationship('PropertyImage', back_populates='property', cascade='all, delete-orphan')
