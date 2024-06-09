@@ -1,88 +1,3 @@
-# # # # from .dbmodels import db
-
-# # # # class Payments(db.Model):
-# # # #     __tablename__ = 'payments'
-    
-# # # #     id = db.Column(db.Integer, primary_key=True)
-# # # #     title = db.Column(db.String(255), nullable=False)
-# # # #     tenant_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-# # # #     paymentamount = db.Column(db.Float, nullable=False)
-# # # #     payment_date = db.Column(db.DateTime, nullable=False)
-# # # #     payment_id = db.Column(db.Integer, nullable=False)
-# # # #     leaseagreement_id = db.Column(db.Integer, db.ForeignKey('leaseagreements.id'), nullable=False)
-# # # #     paymentmethod = db.Column(db.Integer, nullable=False)
-# # # #     property_id = db.Column(db.Integer, db.ForeignKey('property.id'), nullable=False)
-    
-# # # #     tenant = db.relationship("User", foreign_keys=[tenant_id])
-# # # #     leaseagreement = db.relationship("LeaseAgreement", back_populates="payments")
-
-# # # #     def _repr_(self):
-# # # #         return f'<Payments {self.title}>'
-
-# # # from .dbmodels import db
-
-# # # class Payments(db.Model):
-# # #     __tablename__ = 'payments'
-    
-# # #     id = db.Column(db.Integer, primary_key=True)
-# # #     title = db.Column(db.String(255), nullable=False)
-# # #     tenant_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-# # #     paymentamount = db.Column(db.Float, nullable=False)
-# # #     payment_date = db.Column(db.DateTime, nullable=False)
-# # #     payment_id = db.Column(db.Integer, nullable=False)
-# # #     leaseagreement_id = db.Column(db.Integer, db.ForeignKey('leaseagreements.id'), nullable=False)
-# # #     paymentmethod = db.Column(db.Integer, nullable=False)
-# # #     property_id = db.Column(db.Integer, db.ForeignKey('property.id'), nullable=False)
-    
-# # #     tenant = db.relationship("User", foreign_keys=[tenant_id])
-# # #     leaseagreement = db.relationship("LeaseAgreement", back_populates="payments")
-
-# # #     def __repr__(self):
-# # #         return f'<Payments {self.title}>'
-
-
-# # from .dbmodels import db
-
-# # class Payments(db.Model):
-# #     __tablename__ = 'payments'
-    
-# #     id = db.Column(db.Integer, primary_key=True)
-# #     title = db.Column(db.String(255), nullable=False)
-# #     tenant_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-# #     paymentamount = db.Column(db.Float, nullable=False)
-# #     payment_date = db.Column(db.DateTime, nullable=False)
-# #     leaseagreement_id = db.Column(db.Integer, db.ForeignKey('leaseagreements.id'), nullable=False)
-# #     paymentmethod = db.Column(db.Integer, nullable=False)
-# #     property_id = db.Column(db.Integer, db.ForeignKey('property.id'), nullable=False)
-    
-# #     tenant = db.relationship('User', foreign_keys=[tenant_id])
-# #     leaseagreement = db.relationship('LeaseAgreement', back_populates='payments')
-# #     property = db.relationship('Property', back_populates='payments')
-
-# #     def __repr__(self):
-# #         return f'<Payments {self.title}>'
-
-
-# from .dbmodels import db
-
-# class Payments(db.Model):
-#     __tablename__ = 'payments'
-    
-#     id = db.Column(db.Integer, primary_key=True)
-#     title = db.Column(db.String(255), nullable=False)
-#     tenant_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-#     paymentamount = db.Column(db.Float, nullable=False)
-#     payment_date = db.Column(db.DateTime, nullable=False)
-#     leaseagreement_id = db.Column(db.Integer, db.ForeignKey('leaseagreements.id'), nullable=False)
-#     paymentmethod = db.Column(db.Integer, nullable=False)
-#     property_id = db.Column(db.Integer, db.ForeignKey('property.id'), nullable=False)
-    
-#     tenant = db.relationship('User', foreign_keys=[tenant_id])
-#     leaseagreement = db.relationship('LeaseAgreement', back_populates='payments')
-#     property = db.relationship('Property', back_populates='payments')
-
-#     def __repr__(self):
-#         return f'<Payments {self.title}>'
 
 
 from .dbmodels import db
@@ -99,7 +14,8 @@ class Payments(db.Model):
     paymentmethod = db.Column(db.Integer, nullable=False)
     property_id = db.Column(db.Integer, db.ForeignKey('property.id'), nullable=False)
 
-    tenant = db.relationship('User', foreign_keys=[tenant_id])
+    # tenant = db.relationship('User', foreign_keys=[tenant_id])
+    tenant = db.relationship('User', back_populates='payments', overlaps="user, payments")
     leaseagreement = db.relationship('LeaseAgreement', foreign_keys=[leaseagreement_id])
     property = db.relationship('Property', foreign_keys=[property_id])
 
