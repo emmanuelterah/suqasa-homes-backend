@@ -6,7 +6,7 @@
 # from flask_bcrypt import Bcrypt
 # import random
 # from twilio.rest import Client
-# import re
+# import   re
 
 # app = Flask(__name__)
 # app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///property.db'
