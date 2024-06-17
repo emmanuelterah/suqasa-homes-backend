@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: 5795e98bec2f
+Revision ID: cea533d04847
 Revises: 
-Create Date: 2024-06-08 01:39:56.130180
+Create Date: 2024-06-17 20:28:34.704959
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '5795e98bec2f'
+revision = 'cea533d04847'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -40,7 +40,7 @@ def upgrade():
     )
     op.create_table('property',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('landlord_id', sa.Integer(), nullable=False),
+    sa.Column('landlord_id', sa.Integer(), nullable=True),
     sa.Column('description', sa.Text(), nullable=False),
     sa.Column('status', sa.String(length=255), nullable=False),
     sa.Column('bedrooms', sa.String(length=255), nullable=False),
@@ -49,7 +49,7 @@ def upgrade():
     sa.Column('size', sa.Integer(), nullable=False),
     sa.Column('location', sa.String(length=255), nullable=False),
     sa.Column('contact', sa.Integer(), nullable=False),
-    sa.ForeignKeyConstraint(['landlord_id'], ['user.id'], name='fk_property_landlord_id'),
+    sa.ForeignKeyConstraint(['landlord_id'], ['user.id'], name='fk_property_landlord_id', ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('leaseagreements',
@@ -67,7 +67,7 @@ def upgrade():
     )
     op.create_table('maintenance',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('property_id', sa.Integer(), nullable=False),
+    sa.Column('property_id', sa.Integer(), nullable=True),
     sa.Column('request_date', sa.DateTime(), nullable=False),
     sa.Column('description', sa.Text(), nullable=False),
     sa.Column('status', sa.String(length=255), nullable=False),
