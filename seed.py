@@ -456,10 +456,11 @@ def seed_data():
         # Create Users
         user1 = User(username="john_doe", email="john@example.com", user_role="tenant", password="password", contact=1234567890 ,image="https://media.istockphoto.com/id/1455038582/photo/rain-drop.webp?b=1&s=170667a&w=0&k=20&c=0czyea70W_dp0R70hJE4m1ljfmb4qgXhj_j6Rj9NsuY=" , description="Wazimu", location="Nairobi")
         user2 = User(username="jane_smith", email="jane@example.com", user_role="landlord", password="password", contact=9876543210, image= "https://media.istockphoto.com/id/1937268969/photo/abstract-explosion-of-peony-flower.webp?b=1&s=170667a&w=0&k=20&c=gDuDzOq3JmkHICeGkiMvwli0YW_xbjDDPA4YFSqwstc=", description="Crazy", location="Kisumu") 
-
+        user3 = User(username="Admin", email="eliabkaran7884@gmail.com", user_role="admin", password="password", contact=1234567890 ,image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0qpSzEWq3ENMlKWMc6y7DneheFsjbGOk88A&s", description="Camao Camao Camavinga", location="Kahawa Sukari")
         # Add Users to the session
         db.session.add(user1)
         db.session.add(user2)
+        db.session.add(user3)
         db.session.commit()
 
         staff1=Staff(name="Eliab",role="Landlord",contact=254719268299)
@@ -496,6 +497,7 @@ def seed_data():
         # Add Maintenance to the session
         db.session.add(maintenance1)
         db.session.commit()
+        print("seeded succesfully")
 
 if __name__ == '__main__':
     clear_data()

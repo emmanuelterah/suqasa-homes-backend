@@ -209,11 +209,30 @@
 
 from .dbmodels import db
 
-class Property(db.Model):
+# class Property(db.Model):
+#     __tablename__ = 'property'
+    
+#     id = db.Column(db.Integer, primary_key=True)
+#     landlord_id = db.Column(db.Integer, db.ForeignKey('user.id', name='fk_property_landlord_id'), nullable=False)
+#     description = db.Column(db.Text, nullable=False)
+#     status = db.Column(db.String(255), nullable=False)
+#     bedrooms = db.Column(db.String(255), nullable=False)
+#     price = db.Column(db.Integer, nullable=False)
+#     image = db.Column(db.String(255), nullable=False)
+#     size = db.Column(db.Integer, nullable=False)
+#     location = db.Column(db.String(255), nullable=False)
+#     contact = db.Column(db.Integer, nullable=False)
+
+#     maintenances = db.relationship('Maintenance', back_populates='property', foreign_keys='Maintenance.property_id')
+
+#     def __repr__(self):
+#         return f'<Property {self.description}>'
+from sqlalchemy_serializer import SerializerMixin
+class Property(db.Model,SerializerMixin):
     __tablename__ = 'property'
     
     id = db.Column(db.Integer, primary_key=True)
-    landlord_id = db.Column(db.Integer, db.ForeignKey('user.id', name='fk_property_landlord_id'), nullable=False)
+    landlord_id = db.Column(db.Integer, db.ForeignKey('user.id', name='fk_property_landlord_id', ondelete='CASCADE'))
     description = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(255), nullable=False)
     bedrooms = db.Column(db.String(255), nullable=False)
@@ -222,8 +241,24 @@ class Property(db.Model):
     size = db.Column(db.Integer, nullable=False)
     location = db.Column(db.String(255), nullable=False)
     contact = db.Column(db.Integer, nullable=False)
-
+    # user_id=db.Column(db.Integer, db.ForeignKey("user.id"))
     maintenances = db.relationship('Maintenance', back_populates='property', foreign_keys='Maintenance.property_id')
-
+    user=db.relationship("User",back_populates="properties",foreign_keys=[landlord_id])
+    serialize_rules=("-maintenances.property","-user.properties")
     def __repr__(self):
         return f'<Property {self.description}>'
+    
+    def to_dict(self):
+        return {
+            "id":self.id,
+            "status":self.status,
+            "bedrooms":self.bedrooms,
+            "contact":self.contact,
+            "image":self.image,
+            "description":self.description,
+            "size":self.size,
+            "location":self.location,
+           "Maintainances":[{"description":my_maintainance.description,"request_date":my_maintainance.request_date} for my_maintainance in self.maintenances],
+           "User":[{"rentamount":self.user.username,"Email":self.user.email,"location":self.user.location} ],
+        #    "Payments":[{"Title":payment.title,"paymentamount":payment.paymentamount,"payment_date":payment.payment_date} for payment in self.payments]
+        }

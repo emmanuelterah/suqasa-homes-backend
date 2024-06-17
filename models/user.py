@@ -65,9 +65,31 @@
 #     def __repr__(self):
 #         return f'<User {self.username}>'
 
-from .dbmodels import db
+# from .dbmodels import db
 
-class User(db.Model):
+# class User(db.Model):
+#     __tablename__ = 'user'
+    
+#     id = db.Column(db.Integer, primary_key=True)
+#     username = db.Column(db.String(255), nullable=False)
+#     email = db.Column(db.String(255), nullable=False)
+#     user_role = db.Column(db.String(255), nullable=False)
+#     password = db.Column(db.Text, nullable=False)
+#     contact = db.Column(db.Integer, nullable=False)
+#     image = db.Column(db.String(255), nullable=False)
+#     description = db.Column(db.Text, nullable=False)
+#     location = db.Column(db.String(255), nullable=False)
+#     status = db.Column(db.String(20), default='active')  # Default status is 'active'
+
+#     properties = db.relationship('Property', backref='owner', lazy=True)
+#     leaseagreements = db.relationship('LeaseAgreement', backref='user', lazy=True)
+#     payments = db.relationship('Payments', backref='user', lazy=True)
+
+#     def __repr__(self):
+#         return f'<User ({self.username}, {self.email}, {self.user_role}>'
+from .dbmodels import db
+from sqlalchemy_serializer import SerializerMixin
+class User(db.Model,SerializerMixin):
     __tablename__ = 'user'
     
     id = db.Column(db.Integer, primary_key=True)
@@ -81,9 +103,22 @@ class User(db.Model):
     location = db.Column(db.String(255), nullable=False)
     status = db.Column(db.String(20), default='active')  # Default status is 'active'
 
-    properties = db.relationship('Property', backref='owner', lazy=True)
-    leaseagreements = db.relationship('LeaseAgreement', backref='user', lazy=True)
-    payments = db.relationship('Payments', backref='user', lazy=True)
-
+    properties = db.relationship('Property', back_populates='user', foreign_keys="Property.landlord_id ")
+    leaseagreements = db.relationship('LeaseAgreement', back_populates='tenant',foreign_keys="LeaseAgreement.tenant_id")
+    payments = db.relationship('Payments', back_populates='tenant', lazy=True)
+    serialize_rules=("-properties.user","-leaseagreements.tenant","-payments.tenant")
     def __repr__(self):
         return f'<User ({self.username}, {self.email}, {self.user_role}>'
+    
+    def to_dict(self):
+        return {
+            "id":self.id,
+            "username":self.username,
+            "user_role":self.user_role,
+            "contact":self.contact,
+            "image":self.image,
+            "description":self.description,
+           "properties":[{"name":my_property.description,"bedrooms":my_property.bedrooms,"price":my_property.price} for my_property in self.properties],
+           "leaseagreements":[{"rentamount":leaseagreement.rentamount,"startdate":leaseagreement.startdate,"enddate":leaseagreement.enddate} for leaseagreement in self.leaseagreements],
+           "Payments":[{"Title":payment.title,"paymentamount":payment.paymentamount,"payment_date":payment.payment_date} for payment in self.payments]
+        }
