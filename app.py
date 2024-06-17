@@ -187,6 +187,8 @@ import random
 import vonage
 import re
 from flask_cors import CORS
+from jwt import encode
+from models.dbmodels import Property,Staff,Payments,LeaseAgreement,Maintenance
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///property.db'
@@ -725,6 +727,474 @@ class ResetPassword(Resource):
 api.add_resource(ForgotPassword, "/forgot-password")
 api.add_resource(ResetPassword, "/reset-password")
 
+# Route for getting all users and creating a new user
+@app.route("/users", methods=["GET", "POST"])
+def get_all_users():
+    try:
+        if request.method == "GET":
+            all_users = [user.to_dict() for user in User.query.all()]
+            return make_response(jsonify(all_users), 200)
+        
+        elif request.method == "POST":
+            data = request.json
+            required_fields = ["username", "email", "password", "confirmPassword", "user_role", "contact", "image", "description", "location"]
+            if not all(key in data for key in required_fields):
+                return make_response(jsonify({'Error': "Missing required fields"}), 400)
+            if data["password"] != data["confirmPassword"]:
+                return make_response(jsonify({"Message": "Passwords do not match"}), 401)
+            
+            username = data["username"]
+            email = data["email"]
+            user_role = data["user_role"]
+            password = generate_password_hash(data["password"]).decode('utf-8')
+            contact = data["contact"]
+            image = data["image"]
+            description = data["description"]
+            location = data["location"]
+            otp = random.randint(100000, 999999)
+            
+            new_user = User(
+                username=username,
+                email=email,
+                user_role=user_role,
+                password=password,
+                contact=contact,
+                image=image,
+                description=description,
+                location=location
+            )
+            db.session.add(new_user)
+            db.session.commit()
+            
+            # Store the user data and OTP in the session for verification
+            session['user_data'] = {
+                'username': username,
+                'email': email,
+                'user_role': user_role,
+                'password': password,
+                'contact': contact,
+                'otp': otp
+            }
+
+            return make_response(jsonify({'Message': f"User {new_user.username} created successfully"}), 201)
+    
+    except Exception as exc:
+        return make_response(jsonify({"Error": str(exc)}), 500)
+
+# Route for performing operations on a user
+@app.route("/users/<int:id>", methods=["GET", "PATCH", "DELETE"])
+def user_by_id(id):
+    try:
+        found_user = User.query.filter_by(id=id).first()
+        if found_user:
+            if request.method == "GET":
+                return make_response(jsonify(found_user.to_dict()), 200)
+            
+            elif request.method == "PATCH":
+                data = request.json
+                # Validate required fields if needed or set defaults
+                for attr, value in data.items():
+                    if value is not None:
+                        setattr(found_user, attr, value)
+                db.session.commit()
+                return make_response(jsonify({"Message": "User updated successfully"}), 200)
+            
+            elif request.method == "DELETE":
+                db.session.delete(found_user)
+                db.session.commit()
+                return make_response(jsonify({"Message": "User deleted successfully"}), 200)
+        else:
+            return make_response(jsonify({"Error": "User not found"}), 404)
+    
+    except Exception as exc:
+        return make_response(jsonify({"Error": str(exc)}), 500)
+
+# Route for performing operations on a maintenance
+# @app.route("/maintainances",methods=["GET","POST"]) 
+# def get_all_maintainces() :
+#     try:
+#         if request.method=="GET":
+#             all_maintainces=[maintainance.to_dict() for maintainance in Maintenance.query.all()]
+#             return make_response(all_maintainces,200)
+        
+#         elif request.method=="POST":
+#     #         property_id = db.Column(db.Integer, db.ForeignKey('property.id', name='fk_maintenance_property_id'), nullable=False)
+#     # request_date = db.Column(db.DateTime, nullable=False)
+#     # description = db.Column(db.Text, nullable=False)
+#     # status = db.Column(db.String(255), nullable=False)
+#     # staff_id = db.Column(db.Integer, db.ForeignKey('staff.id', name='fk_maintenance_staff_id'), nullable=False)  # Add this line for the foreign key
+#             data=request.json
+#             required_fields=["property_id","request_date","description","status","staff_id"]
+#             if not all(key in data for key in required_fields):
+#                 logging.error("Missing required fields")
+#                 return make_response()
+#             response,status_code=create_user(data)
+#             return make_response(response,status_code)
+#     except Exception as exc:
+#         return make_response({"Error":str(exc)},500) 
+    
+#     # Roue for pforming poerations on the staff model
+# # @app.route("/maintainances",methods=["GET","POST"])
+# # def get_all_maintainamces():
+# #     try:
+# #         if request.method=="GET":
+# #             all_users=[maintainance.to_dict() for maintainance in Maintenance.query.all()]
+#             return make_response(all_users,200)
+        
+#         elif request.method=="POST":
+#     #         property_id = db.Column(db.Integer, db.ForeignKey('property.id', name='fk_maintenance_property_id'), nullable=False)
+#     # request_date = db.Column(db.DateTime, nullable=False)
+#     # description = db.Column(db.Text, nullable=False)
+#     # status = db.Column(db.String(255), nullable=False)
+#             data=request.json
+#             staff_ids=[staff.id for staff in Staff.query.all()]
+#             property_ids=[all_property.id for all_property in Property.query.all()]
+#             required_fields=["property_id", "request_date", "description", "status","staff_id"]
+#             if not all(key in data for key in required_fields):
+#                 return make_response(jsonify({'Error': "Missing required fields"}), 400)
+#             if data["property_id"] not in property_ids:
+#                 return make_response(jsonify({"Message": "Property not found"}), 401)           
+#             if data["staff_id"] not in staff_ids:
+#                 return make_response(jsonify({"Message":"Staff not found"},401))
+#             property_id = data["property_id"]
+#             request_date = data["request_date"]
+#             description = data["description"]
+#             status=data["status"]
+#             staff_id=data["staff_id"]
+#             # contact = data["contact"]
+#             # image=data["image"]
+#             # description=data["description"]
+#             # location=data["location"]
+#             # otp = random.randint(100000, 999999)
+#             new_property=Maintenance(                    
+#                     description=description,
+#                     property_id=property_id,
+#                     request_date=request_date,
+#                     status=status,
+#                     staff_id=staff_id
+#                     )
+#             db.session.add(new_property)
+#             db.session.commit()
+#                 # Store the user data and OTP in the session for verification
+#             # session['user_data'] = {
+#             #         "description":description,
+#             #         "property_id":property_id,
+#             #         "request_date":request_date,
+#             #         "status":status
+#             #     }          
+
+#             return make_response({'Message':f" {new_property.description} created successfully"},201)
+#     except Exception as exc:    
+#         return make_response(jsonify({"Error":str(exc)}),500)
+from datetime import datetime
+# @app.route("/maintainances", methods=["GET", "POST"])
+# def get_all_maintainances():
+#     try:
+#         if request.method == "GET":
+#             all_users = [maintainance.to_dict() for maintainance in Maintenance.query.all()]
+#             return make_response(jsonify(all_users), 200)
+
+#         elif request.method == "POST":
+#             data = request.json
+#             staff_ids = [staff.id for staff in Staff.query.all()]
+#             property_ids = [all_property.id for all_property in Property.query.all()]
+#             required_fields = ["property_id", "request_date", "description", "status", "staff_id"]
+
+#             if not all(key in data for key in required_fields):
+#                 logging.error("Missing required fields")
+#                 return make_response(jsonify({'Error': "Missing required fields"}), 400)
+
+#             if data["property_id"] not in property_ids:
+#                 logging.error("Property not found")
+#                 return make_response(jsonify({"Message": "Property not found"}), 401)
+
+#             if data["staff_id"] not in staff_ids:
+#                 logging.error("Staff not found")
+#                 return make_response(jsonify({"Message": "Staff not found"}), 401)
+
+#             property_id = data["property_id"]
+#             request_date = data["request_date"]
+#             description = data["description"]
+#             status = data["status"]
+#             staff_id = data["staff_id"]
+
+#             new_maintainance = Maintenance(
+#                 description=description,
+#                 property_id=property_id,
+#                 request_date=request_date,
+#                 status=status,
+#                 staff_id=staff_id
+#             )
+#             db.session.add(new_maintainance)
+#             db.session.commit()
+#             logging.info(f"Nw roprty created {new_maintainance.description}")
+#             return make_response(jsonify({'Message': f"Maintainance created successfully"}), 201)
+    
+#     except Exception as exc:
+#         logging.exception("Exception occured")
+#         return make_response(jsonify({"Error": str(exc)}), 500)
+def format_datetime(date_str, format="%Y-%m-%d"):
+    try:
+        # Assuming the incoming date string is in ISO format
+        date_obj = datetime.fromisoformat(date_str)
+        return date_obj.strftime(format)
+    except ValueError:
+        raise ValueError("Invalid date format")
+
+
+@app.route("/maintenances", methods=["GET", "POST"])
+def get_all_maintenances():
+    try:
+        if request.method == "GET":
+            all_maintenances = [maintenance.to_dict() for maintenance in Maintenance.query.all()]
+            print("GET all_maintenances:", all_maintenances)
+            return make_response(jsonify(all_maintenances), 200)
+
+        elif request.method == "POST":
+            data = request.json
+            required_fields = ["property_id", "request_date", "description", "status", "staff_id"]
+
+            if not all(field in data for field in required_fields):
+                return make_response(jsonify({'Error': "Missing required fields"}), 400)
+
+            staff = Staff.query.filter_by(id=data["staff_id"]).first()
+            if not staff:
+                return make_response(jsonify({"Message": "Staff not found"}), 404)
+
+            property_obj = Property.query.filter_by(id=data["property_id"]).first()
+            if not property_obj:
+                return make_response(jsonify({"Message": "Property not found"}), 404)
+
+            try:
+                request_date = datetime.strptime(data["request_date"], "%Y-%m-%d")
+            except ValueError:
+                return make_response(jsonify({'Error': "Invalid date format. Use YYYY-MM-DD."}), 400)
+
+            new_maintenance = Maintenance(
+                property_id=data["property_id"],
+                request_date=request_date,
+                description=data["description"],
+                status=data["status"],
+                staff_id=data["staff_id"]
+            )
+
+            db.session.add(new_maintenance)
+            db.session.commit()
+
+            print(f"New maintenance created: {new_maintenance.description}")
+            return make_response(jsonify({'Message': f"{new_maintenance.description} created successfully"}), 201)
+
+    except Exception as exc:
+        print("Exception occurred:", str(exc))
+        return jsonify({"Error": str(exc)}), 500
+# Route fr  getting maintainances by id
+@app.route("/maintainances/<int:id>",methods=["GET","PATCH","DELETE"])
+def maintainance_by_id(id):
+    try:
+        found_maintaianance=Maintenance.query.filter_by(id=id).first()
+        if found_maintaianance:
+            if request.method=="GET":
+                return make_response(found_maintaianance.to_dict(),200)
+            
+            elif request.method=="PATCH":
+                for attr in request.json:
+                    setattr(found_maintaianance,attr,request.json[attr])
+                    db.session.add(found_maintaianance)
+                    db.session.commit()
+                    return make_response({"Message":f"Maintainance updated successfully"},200)
+            
+            elif request.method=="DELETE":
+                db.session.delete(found_maintaianance)
+                db.session.commit()
+                return make_response({"Message":f"Maintainance deleted successfully" },200)
+        else:
+            return make_response({"Error":"Maintainace not found"},404)
+    except Exception as exc:
+        return make_response({"Error":str(exc)})    
+# Route for performng operations on staff
+@app.route("/staffs",methods=["GET","POST"])
+def get_all_staffs():
+    try:
+        if request.method=="GET":
+            all_staffs=[staff.to_dict() for staff in Staff.query.all()]
+            return make_response(jsonify(all_staffs),200)
+        elif request.method=="POST":
+            data=request.json
+            required=["name","role","contact"]
+            if not all(key in data for key in required):
+                return make_response(jsonify({'Error': "Missing required fields"}), 400)
+            new_staff=Staff(
+                name=data["name"],
+                role=data["role"],
+                contact=data["contact"]
+            )
+            db.session.add(new_staff)
+            db.session.commit()
+            return make_response({"Message":f"Staff {new_staff.name} created successfully"},201)
+    except Exception as exc:
+        return make_response({"Message":str(exc)},500)
+# Route for handling staff by id
+@app.route("/staffs/<int:id>",methods=["GET","PATCH","DELETE"])
+def staff_by_id(id):
+    try:
+        found_staff=Staff.query.filter_by(id=id).first()
+        if found_staff:
+            if request.method=="GET":
+                return make_response(found_staff.to_dict(),200)
+            
+            elif request.method=="PATCH":
+                for attr in request.json:
+                    setattr(found_staff,attr,request.json[attr])
+                    db.session.add(found_staff)
+                    db.session.commit()
+                    return make_response({"Message":f"{found_staff.name} updated successfully"},200)
+            
+            elif request.method=="DELETE":
+                db.session.delete(found_staff)
+                db.session.commit()
+                return make_response({"Message":f"{found_staff.name} deleted successfully" },200)
+        else:
+            return make_response({"Error":"User not found"},404)
+    except Exception as exc:
+        return make_response({"Error":str(exc)})
+
+@app.route("/payments", methods=["GET", "POST"])
+def get_all_payments():
+    try:
+        if request.method == "GET":
+            all_payments = [payment.to_dict() for payment in Payments.query.all()]
+            return make_response(jsonify(all_payments), 200)
+
+        elif request.method == "POST":
+            data = request.json
+            required = ["title", "tenant_id", "paymentamount", "leaseagreement_id", "paymentmethod", "property_id", "payment_date"]
+
+            # Check for missing fields
+            if not all(key in data for key in required):
+                return make_response(jsonify({'Error': "Missing required fields"}), 400)
+
+            # Validate tenant
+            tenant = User.query.filter_by(id=data["tenant_id"]).first()
+            if not tenant:
+                return make_response(jsonify({"Message": "Tenant not found"}), 401)
+
+            # Validate property
+            my_property = Property.query.filter_by(id=data["property_id"]).first()
+            if not my_property:
+                return make_response(jsonify({"Message": "Property not found"}), 401)
+
+            # Validate lease agreement
+            lease_agreement = LeaseAgreement.query.filter_by(id=data["leaseagreement_id"]).first()
+            if not lease_agreement:
+                return make_response(jsonify({"Message": "Lease agreement not found"}), 401)
+
+            # Validate and parse payment_date
+            try:
+                payment_date = datetime.strptime(data["payment_date"], '%Y-%m-%d')
+            except ValueError:
+                return make_response(jsonify({"Message": "Invalid date format, should be YYYY-MM-DD"}), 400)
+
+            # Create new payment
+            new_payment = Payments(
+                title=data["title"],
+                tenant_id=data["tenant_id"],
+                paymentamount=data["paymentamount"],
+                leaseagreement_id=data["leaseagreement_id"],
+                paymentmethod=data["paymentmethod"],
+                property_id=data["property_id"],
+                payment_date=payment_date
+            )
+            db.session.add(new_payment)
+            db.session.commit()
+            return make_response(jsonify({"Message": f"Payment '{new_payment.title}' created successfully"}), 201)
+
+    except Exception as exc:
+        db.session.rollback()
+        return make_response(jsonify({"Message": str(exc)}), 500)
+
+
+@app.route("/payments/<int:id>",methods=["GET","PATCH","DELETE"])
+def payment_by_id(id):
+    try:
+        found_payment=Payments.query.filter_by(id=id).first()
+        if found_payment:
+            if request.method=="GET":
+                return make_response(found_payment.to_dict(),200)
+            
+            elif request.method=="PATCH":
+                for attr in request.json:
+                    setattr(found_payment,attr,request.json[attr])
+                    db.session.add(found_payment)
+                    db.session.commit()
+                    return make_response({"Message":f"Paymeent updated successfully"},200)
+            
+            elif request.method=="DELETE":
+                db.session.delete(found_payment)
+                db.session.commit()
+                return make_response({"Message":f"Payment deleted successfully" },200)
+        else:
+            return make_response({"Error":"Payeent not found"},404)
+    except Exception as exc:
+        return make_response({"Error":str(exc)})
+    
+    # Route for handling operations for payments
+@app.route("/properties",methods=["GET","POST"])
+def get_all_properties():
+    try:
+        if request.method=="GET":
+            all_payments=[my_property.to_dict() for my_property in Property.query.all()]
+            return make_response(jsonify(all_payments),200)
+        elif request.method=="POST":
+            data=request.json    
+            required=["landlord_id","description","status","bedrooms","price","image","size","location","contact"]
+               
+            if not all(key in data for key in required):
+                return make_response(jsonify({'Error': "Missing required fields"}), 400)
+            tenant=User.query.filter_by(id=data["landlord_id"])
+            if not tenant:
+                return make_response({"Message":f"Tenant not found"},401)
+                     
+            
+            new_property=Property(
+                landlord_id=data["landlord_id"],
+                description=data["description"],
+                status=data["status"],
+                bedrooms=data["bedrooms"],
+                price=data["price"],
+                image=data["image"],
+                size=data["size"],
+                location=data["location"] ,
+                contact=data["contact"]               
+            )
+            db.session.add(new_property)
+            db.session.commit()
+            return make_response({"Message":f"Payment {new_property.description} created successfully"},201)
+    except Exception as exc:
+        return make_response({"Message":str(exc)},500)
+# Route for performing operatonson property by id
+@app.route("/properties/<int:id>",methods=["GET","PATCH","DELETE"])
+def properties_by_id(id):
+    try:
+        found_property=Property.query.filter_by(id=id).first()
+        if found_property:
+            if request.method=="GET":
+                return make_response(found_property.to_dict(),200)
+            
+            elif request.method=="PATCH":
+                for attr in request.json:
+                    setattr(found_property,attr,request.json[attr])
+                    db.session.add(found_property)
+                    db.session.commit()
+                    return make_response({"Message":f"{found_property.location} updated successfully"},200)
+            
+            elif request.method=="DELETE":
+                db.session.delete(found_property)
+                db.session.commit()
+                return make_response({"Message":f"Property deleted successfully" },200)
+        else:
+            return make_response({"Error":"Property not found"},404)
+    except Exception as exc:
+        return make_response({"Error":str(exc)}) 
+
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
-
