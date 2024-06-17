@@ -16,7 +16,7 @@ class LeaseAgreement(db.Model):
 
     # tenant = db.relationship('User', foreign_keys=[tenant_id])
     tenant = db.relationship('User', back_populates='leaseagreements', overlaps="user, leaseagreements")
-    property = db.relationship('Property', back_populates='leaseagreements')
+    property = db.relationship('Property', back_populates='leaseagreements', overlaps="properties,property")
     payments = db.relationship('Payments', foreign_keys=[payment_id])
 
     def __repr__(self):

@@ -20,8 +20,8 @@ class Property(db.Model):
 
     maintenances = db.relationship('Maintenance', back_populates='property', foreign_keys='Maintenance.property_id')
     # payments = db.relationship('Payments', backref='properties', lazy=True, foreign_keys='Payments.property_id')
-    landlord = db.relationship('User', back_populates='property', overlaps="user, property")
-    leaseagreements = db.relationship('LeaseAgreement', backref='properties', lazy=True, foreign_keys='LeaseAgreement.property_id')
+    landlord = db.relationship('User', back_populates='properties')
+    leaseagreements = db.relationship('LeaseAgreement', back_populates='property', overlaps="properties,property", lazy=True, foreign_keys='LeaseAgreement.property_id')
     images = db.relationship('PropertyImage', back_populates='property', cascade='all, delete-orphan')
 
 class PropertyImage(db.Model):
