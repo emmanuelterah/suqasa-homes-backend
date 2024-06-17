@@ -186,6 +186,7 @@ from flask_bcrypt import Bcrypt
 import random
 import vonage
 import re
+from flask_cors import CORS
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///property.db'
@@ -196,6 +197,8 @@ db.init_app(app)
 migrate = Migrate(app, db)
 bcrypt = Bcrypt(app)
 api = Api(app)
+# Instantiate CORS
+CORS(app,supports_credentials=True)
 
 # Initialize Vonage client
 api_key = '3e534749'
@@ -474,7 +477,7 @@ class SignUp(Resource):
             password = "optu wutd hjhc uwdn"
 
             # Create the email subject and body
-            subject = "Your OTP Code"
+            subject = "Your Signup OTP Code"
             body = f"Your OTP code is {otp}"
 
             # Create a MIMEText object
@@ -634,6 +637,93 @@ class CheckSession(Resource):
         return make_response(jsonify({'message': 'No active session found'}), 204)
 
 api.add_resource(CheckSession, "/check-session")
+
+class ForgotPassword(Resource):
+    def post(self):
+        try:
+            data = request.json
+            if 'email' not in data:
+                return make_response(jsonify({'Error': "Missing required field: email"}), 400)
+            
+            email = data['email']
+            user = User.query.filter_by(email=email).first()
+            
+            if not user:
+                return make_response(jsonify({'Error': "Email not found"}), 404)
+            
+            reset_token = str(random.randint(100000, 999999))
+            session['reset_password_data'] = {
+                'user_id': user.id,
+                'reset_token': reset_token
+            }
+
+            self.send_reset_token_via_email(email, reset_token)
+            return make_response(jsonify({"Message": "Password reset token sent to email"}), 200)
+
+        except Exception as exc:
+            return make_response(f"Error during password reset request: {exc}", 500)
+
+    def send_reset_token_via_email(self, email, reset_token):
+        try:
+            sender_email = "eliabkaran7884@gmail.com"
+            receiver_email = email
+            password = "optu wutd hjhc uwdn"
+
+            subject = "Your Password Reset Token"
+            body = f"Your password reset token is {reset_token}"
+
+            msg = MIMEMultipart()
+            msg["From"] = sender_email
+            msg["To"] = receiver_email
+            msg["Subject"] = subject
+            msg.attach(MIMEText(body, "plain"))
+
+            server = smtplib.SMTP("smtp.gmail.com", 587)
+            server.starttls()
+            server.login(sender_email, password)
+            server.sendmail(sender_email, receiver_email, msg.as_string())
+            server.quit()
+
+            print(f"Email sent successfully to {email} with reset token: {reset_token}")
+
+        except Exception as e:
+            print(f"Error sending email: {e}")
+
+class ResetPassword(Resource):
+    def post(self):
+        try:
+            data = request.json
+            required_fields = ["reset_token", "new_password", "confirm_password"]
+
+            if not all(key in data for key in required_fields):
+                return make_response(jsonify({'Error': "Missing required fields"}), 400)
+
+            reset_token = data["reset_token"]
+            new_password = data["new_password"]
+            confirm_password = data["confirm_password"]
+
+            if new_password != confirm_password:
+                return make_response(jsonify({"Error": "Passwords do not match"}), 400)
+
+            reset_password_data = session.get('reset_password_data')
+            if not reset_password_data or reset_token != reset_password_data['reset_token']:
+                return make_response(jsonify({"Error": "Invalid or expired reset token"}), 400)
+
+            user = User.query.get(reset_password_data['user_id'])
+            if not user:
+                return make_response(jsonify({"Error": "User not found"}), 404)
+
+            user.password = generate_password_hash(new_password)
+            db.session.commit()
+
+            session.pop('reset_password_data')
+            return make_response(jsonify({"Message": "Password reset successfully"}), 200)
+
+        except Exception as exc:
+            return make_response(f"Error during password reset: {exc}", 500)
+
+api.add_resource(ForgotPassword, "/forgot-password")
+api.add_resource(ResetPassword, "/reset-password")
 
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
