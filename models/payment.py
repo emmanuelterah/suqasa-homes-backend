@@ -119,9 +119,9 @@ class Payments(db.Model,SerializerMixin):
     property_id = db.Column(db.Integer, db.ForeignKey('property.id'), nullable=False)
 
     tenant = db.relationship('User', foreign_keys=[tenant_id])
-    leaseagreement = db.relationship('LeaseAgreement', foreign_keys=[leaseagreement_id])
+    leaseagreement = db.relationship('LeaseAgreement',back_populates="payments",foreign_keys=[leaseagreement_id])
     property = db.relationship('Property', foreign_keys=[property_id])
-    serialize_rules=("-tena")
+    
     def __repr__(self):
         return f'<Payments {self.title}>'
     

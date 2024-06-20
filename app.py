@@ -703,6 +703,74 @@ def properties_by_id(id):
             return make_response({"Error":"Property not found"},404)
     except Exception as exc:
         return make_response({"Error":str(exc)}) 
+# Function to handel CRUD operations fo leaseagreements
+@app.route("/lease_agreements",methods=["GET","POST"])
+def get_all_lease_agreements():
+    try:
+        if request.method=="GET":
+            all_payments=[lease_agreent.to_dict() for lease_agreent in LeaseAgreement.query.all()]
+            return make_response(jsonify(all_payments),200)
+        elif request.method=="POST":
+            data=request.json     
+            required=["username","role","startdate","enddate","tenant_id","rentamount","property_id"]
+       
+            if not all(key in data for key in required):
+                return make_response(jsonify({'Error': "Missing required fields"}), 400)
+            tenant=User.query.filter_by(id=data["tenant_id"])
+            if not tenant:
+                return make_response(jsonify({"Message":f"Tenant not found"}),401)
 
+            property=Property.query.filter_by(id=data["property_id"])
+            if not property:
+                return make_response(jsonify({"Message":f"Property not found"}),401)       
+            try:
+                startdate = datetime.strptime(data["startdate"], "%Y-%m-%d")
+            except ValueError:
+                return make_response(jsonify({'Error': "Invalid date format. Use YYYY-MM-DD."}), 400)
+            
+            try:
+                enddate = datetime.strptime(data["enddate"], "%Y-%m-%d")
+            except ValueError:
+                return make_response(jsonify({'Error': "Invalid date format. Use YYYY-MM-DD."}), 400)
+            
+            new_lease_agreement=LeaseAgreement(
+                username=data["username"],
+                role=data["role"],
+                startdate=startdate,
+                enddate=enddate,
+                tenant_id=data["tenant_id"],
+                rentamount=data["rentamount"],
+                property_id=data["property_id"],
+                            
+            )
+            db.session.add(new_lease_agreement)
+            db.session.commit()
+            return make_response({"Message":f"Payment {new_lease_agreement.username} created successfully"},201)
+    except Exception as exc:
+        return make_response({"Message":str(exc)},500)
+# Route for performing operatonson property by id
+@app.route("/lease_agreements/<int:id>",methods=["GET","PATCH","DELETE"])
+def lease_agreements_by_id(id):
+    try:
+        found_lease_agreement=LeaseAgreement.query.filter_by(id=id).first()
+        if found_lease_agreement:
+            if request.method=="GET":
+                return make_response(found_lease_agreement.to_dict(),200)
+            
+            elif request.method=="PATCH":
+                for attr in request.json:
+                    setattr(found_lease_agreement,attr,request.json[attr])
+                    db.session.add(found_lease_agreement)
+                    db.session.commit()
+                    return make_response({"Message":f"{found_lease_agreement.username} updated successfully"},200)
+            
+            elif request.method=="DELETE":
+                db.session.delete(found_lease_agreement)
+                db.session.commit()
+                return make_response({"Message":f"lease_Agreement deleted successfully" },200)
+        else:
+            return make_response({"Error":"Lease Agreement not found"},404)
+    except Exception as exc:
+        return make_response({"Error":str(exc)}) 
 if __name__ == '__main__':
     app.run(port=5555, debug=True)

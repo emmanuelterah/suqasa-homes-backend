@@ -1,8 +1,8 @@
-"""empty message
+"""Initial migration
 
-Revision ID: cea533d04847
+Revision ID: 73fbe7d036f1
 Revises: 
-Create Date: 2024-06-17 20:28:34.704959
+Create Date: 2024-06-18 12:29:31.753916
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'cea533d04847'
+revision = '73fbe7d036f1'
 down_revision = None
 branch_labels = None
 depends_on = None

@@ -444,12 +444,12 @@ def clear_data():
     Delete all existing records from database tables.
     """
     with app.app_context():
-        db.session.query(User).delete()
-        db.session.query(Staff).delete()
-        db.session.query(Property).delete()
-        db.session.query(Maintenance).delete()
-        db.session.query(LeaseAgreement).delete()
-        db.session.query(Payments).delete()
+        User.query.delete()
+        Staff.query.delete()
+        Property.query.delete()
+        Maintenance.query.delete()
+        LeaseAgreement.query.delete()
+        Payments.query.delete()
         db.session.commit()
 def seed_data():
     with app.app_context():
@@ -499,6 +499,6 @@ def seed_data():
         db.session.commit()
         print("seeded succesfully")
 
-if __name__ == '__main__':
+with app.app_context():
     clear_data()
     seed_data()

@@ -244,7 +244,15 @@ class Property(db.Model,SerializerMixin):
     # user_id=db.Column(db.Integer, db.ForeignKey("user.id"))
     maintenances = db.relationship('Maintenance', back_populates='property', foreign_keys='Maintenance.property_id')
     user=db.relationship("User",back_populates="properties",foreign_keys=[landlord_id])
-    serialize_rules=("-maintenances.property","-user.properties")
+    leaseagreements=db.relationship("LeaseAgreement",back_populates="property")
+    serialize_rules=("-maintenances.property","-user.properties","lease_agreements.property")
+    
+    #  username = db.Column(db.String(255), nullable=False)
+    # role = db.Column(db.String(255), nullable=False)
+    # startdate = db.Column(db.DateTime, nullable=False)
+    # enddate = db.Column(db.DateTime, nullable=False)
+    # tenant_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    # rentamount = db.Column(db.Float, nullable=False)
     def __repr__(self):
         return f'<Property {self.description}>'
     
@@ -260,5 +268,5 @@ class Property(db.Model,SerializerMixin):
             "location":self.location,
            "Maintainances":[{"description":my_maintainance.description,"request_date":my_maintainance.request_date} for my_maintainance in self.maintenances],
            "User":[{"rentamount":self.user.username,"Email":self.user.email,"location":self.user.location} ],
-        #    "Payments":[{"Title":payment.title,"paymentamount":payment.paymentamount,"payment_date":payment.payment_date} for payment in self.payments]
+           "Lease_agreements":[{"username":lease_agreement.username,"Role":lease_agreement.role,"startdate":lease_agreement.startdate,"enddate":lease_agreement.enddate,"rentamount":lease_agreement.rentamount} for lease_agreement in self.leaseagreements]
         }
