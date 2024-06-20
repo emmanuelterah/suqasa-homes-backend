@@ -259,5 +259,60 @@ class MpesaPaymentResource(Resource):
 
 api.add_resource(MpesaPaymentResource, '/api/payments/mpesa')
 
+
+class LeaseAgreementResource(Resource):
+    def get(self, lease_id=None):
+        if lease_id:
+            lease = LeaseAgreement.query.get(lease_id)
+            if not lease:
+                return {"message": "Lease agreement not found"}, 404
+            return jsonify(lease.serialize())
+        else:
+            leases = LeaseAgreement.query.all()
+            return jsonify([lease.serialize() for lease in leases])
+    
+    def post(self):
+        data = request.get_json()
+        lease = LeaseAgreement(
+            username=data['username'],
+            role=data['role'],
+            startdate=data['startdate'],
+            enddate=data['enddate'],
+            tenant_id=data['tenant_id'],
+            rentamount=data['rentamount'],
+            property_id=data['property_id'],
+            payment_id=data.get('payment_id')
+        )
+        db.session.add(lease)
+        db.session.commit()
+        return jsonify(lease.serialize()), 201
+
+    def put(self, lease_id):
+        lease = LeaseAgreement.query.get(lease_id)
+        if not lease:
+            return {"message": "Lease agreement not found"}, 404
+        data = request.get_json()
+        lease.username = data['username']
+        lease.role = data['role']
+        lease.startdate = data['startdate']
+        lease.enddate = data['enddate']
+        lease.tenant_id = data['tenant_id']
+        lease.rentamount = data['rentamount']
+        lease.property_id = data['property_id']
+        lease.payment_id = data.get('payment_id')
+        db.session.commit()
+        return jsonify(lease.serialize())
+
+    def delete(self, lease_id):
+        lease = LeaseAgreement.query.get(lease_id)
+        if not lease:
+            return {"message": "Lease agreement not found"}, 404
+        db.session.delete(lease)
+        db.session.commit()
+        return {"message": "Lease agreement deleted"}, 204
+
+api.add_resource(LeaseAgreementResource, '/leases', '/leases/<int:lease_id>')
+
+
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
