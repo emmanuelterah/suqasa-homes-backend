@@ -314,5 +314,66 @@ class LeaseAgreementResource(Resource):
 api.add_resource(LeaseAgreementResource, '/leases', '/leases/<int:lease_id>')
 
 
+class PropertyResource(Resource):
+    def get(self, property_id=None):
+        if property_id:
+            property = Property.query.get(property_id)
+            if not property:
+                return {'message': 'Property not found'}, 404
+            return jsonify(property)
+        else:
+            properties = Property.query.all()
+            return jsonify([property for property in properties])
+    
+    def post(self):
+        data = request.get_json()
+        new_property = Property(
+            name=data.get('name'),
+            landlord_id=data.get('landlord_id'),
+            description=data.get('description'),
+            status=data.get('status'),
+            bedrooms=data.get('bedrooms'),
+            price=data.get('price'),
+            size=data.get('size'),
+            location=data.get('location'),
+            contact=data.get('contact'),
+            longitude=data.get('longitude'),
+            latitude=data.get('latitude'),
+            discount=data.get('discount', 0.0)
+        )
+        db.session.add(new_property)
+        db.session.commit()
+        return jsonify(new_property)
+    
+    def put(self, property_id):
+        data = request.get_json()
+        property = Property.query.get(property_id)
+        if not property:
+            return {'message': 'Property not found'}, 404
+        property.name = data.get('name', property.name)
+        property.landlord_id = data.get('landlord_id', property.landlord_id)
+        property.description = data.get('description', property.description)
+        property.status = data.get('status', property.status)
+        property.bedrooms = data.get('bedrooms', property.bedrooms)
+        property.price = data.get('price', property.price)
+        property.size = data.get('size', property.size)
+        property.location = data.get('location', property.location)
+        property.contact = data.get('contact', property.contact)
+        property.longitude = data.get('longitude', property.longitude)
+        property.latitude = data.get('latitude', property.latitude)
+        property.discount = data.get('discount', property.discount)
+        db.session.commit()
+        return jsonify(property)
+    
+    def delete(self, property_id):
+        property = Property.query.get(property_id)
+        if not property:
+            return {'message': 'Property not found'}, 404
+        db.session.delete(property)
+        db.session.commit()
+        return {'message': 'Property deleted'}
+
+api.add_resource(PropertyResource, '/properties', '/properties/<int:property_id>')
+
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
