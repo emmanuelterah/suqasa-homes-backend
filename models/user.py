@@ -88,6 +88,7 @@
 #     def __repr__(self):
 #         return f'<User ({self.username}, {self.email}, {self.user_role}>'
 from .dbmodels import db
+from flask import make_response,jsonify
 from sqlalchemy_serializer import SerializerMixin
 class User(db.Model,SerializerMixin):
     __tablename__ = 'user'
@@ -122,3 +123,63 @@ class User(db.Model,SerializerMixin):
            "leaseagreements":[{"rentamount":leaseagreement.rentamount,"startdate":leaseagreement.startdate,"enddate":leaseagreement.enddate} for leaseagreement in self.leaseagreements],
            "Payments":[{"Title":payment.title,"paymentamount":payment.paymentamount,"payment_date":payment.payment_date} for payment in self.payments]
         }
+    # Properties,lease_agreements,payments
+    def add_propperty(self,new_property):
+        try:
+            self.properties.append(new_property)
+            db.session.commit()
+            return make_response(jsonify({"Message":"property added successfully"}),201)
+        
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)
+    
+    def delete_propperty(self,new_property):
+        try:
+            self.properties.remove(new_property)
+            db.session.commit()
+            return make_response(jsonify({"Message":"property deleted successfully"}),200)
+        
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)
+        
+    def add_lease_agreement(self,new_lease_agreement):
+        try:
+            self.leaseagreements.append(new_lease_agreement)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Lease_agreement added successfully"}),201)
+        
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)
+        
+    def delete_lease_agreement(self,new_lease_agreement):
+        try:
+            self.leaseagreements.remove(new_lease_agreement)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Lease_agreement added successfully"}),201)
+        
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)
+    
+    def add_payment(self,new_payment):
+        try:
+            self.payments.append(new_payment)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Payment added successfully"}),201)
+        
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)
+    
+    def delete_payment(self,new_payment):
+        try:
+            self.payments.remove (new_payment)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Payment deleted successfully"}),201)
+        
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)

@@ -450,7 +450,7 @@ def format_datetime(date_str, format="%Y-%m-%d"):
         raise ValueError("Invalid date format")
 
 
-@app.route("/maintenances", methods=["GET", "POST"])
+@app.route("/maintainances", methods=["GET", "POST"])
 def get_all_maintenances():
     try:
         if request.method == "GET":

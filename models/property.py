@@ -228,6 +228,7 @@ from .dbmodels import db
 #     def __repr__(self):
 #         return f'<Property {self.description}>'
 from sqlalchemy_serializer import SerializerMixin
+from flask import make_response,jsonify
 class Property(db.Model,SerializerMixin):
     __tablename__ = 'property'
     
@@ -247,12 +248,6 @@ class Property(db.Model,SerializerMixin):
     leaseagreements=db.relationship("LeaseAgreement",back_populates="property")
     serialize_rules=("-maintenances.property","-user.properties","lease_agreements.property")
     
-    #  username = db.Column(db.String(255), nullable=False)
-    # role = db.Column(db.String(255), nullable=False)
-    # startdate = db.Column(db.DateTime, nullable=False)
-    # enddate = db.Column(db.DateTime, nullable=False)
-    # tenant_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    # rentamount = db.Column(db.Float, nullable=False)
     def __repr__(self):
         return f'<Property {self.description}>'
     
@@ -270,3 +265,40 @@ class Property(db.Model,SerializerMixin):
            "User":[{"rentamount":self.user.username,"Email":self.user.email,"location":self.user.location} ],
            "Lease_agreements":[{"username":lease_agreement.username,"Role":lease_agreement.role,"startdate":lease_agreement.startdate,"enddate":lease_agreement.enddate,"rentamount":lease_agreement.rentamount} for lease_agreement in self.leaseagreements]
         }
+    # Maintainances,lease_agreements
+    # Function to add a maintainance
+    def add_maintainance(self,new_maintainance):
+        try:
+            self.maintenances.append(new_maintainance)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Maintainance added successfully"}),201)
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)
+        
+    def delete_maintainance(self,maintainance):
+        try:
+            self.maintenances.remove(maintainance)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Maintainance deleted successfully"}),200)
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}))
+        
+    def add_lease_agreement(self,new_lease_agreement):
+        try:
+            self.leaseagreements.append(new_lease_agreement)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Lease_agreement  added successfully"}),201)
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)
+        
+    def delete_lease_agreement(self,lease_agreement):
+        try:
+            self.leaseagreements.remove(lease_agreement)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Maintainance deleted successfully"}),200)
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}))

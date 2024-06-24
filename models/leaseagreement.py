@@ -133,7 +133,7 @@
 #         return f'<LeaseAgreement {self.username}>'
 from .dbmodels import db
 from sqlalchemy_serializer import SerializerMixin
-
+from flask import make_response,jsonify
 class LeaseAgreement(db.Model, SerializerMixin):
     __tablename__ = 'leaseagreements'
     
@@ -167,3 +167,22 @@ class LeaseAgreement(db.Model, SerializerMixin):
             "Payments":[{"Title":payment.title,"paymentamount":payment.paymentamount,"payment_date":payment.payment_date} for payment in self.payments if self.payments],
              "Property":[{"Bedrooms":self.property.bedrooms,"contact":self.property.contact,"image":self.property.image,"description":self.property.description,"size":self.property.size} if self.property else None]
         }
+        # Payments,tenants,property
+    
+    def add_payment(self,new_payment):
+        try:
+            self.payments.append(new_payment)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Payment added successfully"}),201)
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}),500)
+        
+    def delete_payment(self,payment):
+        try:
+            self.payments.remove(payment)
+            db.session.commit()
+            return make_response(jsonify({"Message":"Payment deleted successfully"}),200)
+        except Exception as exc:
+            db.session.rollback()
+            return make_response(jsonify({"Error":str(exc)}))
