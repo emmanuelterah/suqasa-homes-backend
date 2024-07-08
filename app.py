@@ -505,11 +505,27 @@ def maintainance_by_id(id):
                 return make_response(found_maintaianance.to_dict(),200)
             
             elif request.method=="PATCH":
-                for attr in request.json:
-                    setattr(found_maintaianance,attr,request.json[attr])
-                    db.session.add(found_maintaianance)
-                    db.session.commit()
-                    return make_response({"Message":f"Maintainance updated successfully"},200)
+                data=request.json
+                requiredFields=["property_id", "request_date", "description", "status", "staff_id"]
+                if not isinstance(data,dict):
+                       return make_response({"Error":"data type not allowed"},415)
+                try:
+                  request_date = datetime.strptime(data["request_date"], "%Y-%m-%d")
+                except ValueError:
+                  return make_response(jsonify({'Error': "Invalid date format. Use YYYY-MM-DD."}), 400)
+                for attr,value in data.items():
+                    data["request_date"]=request_date
+                    if attr in requiredFields:
+                        setattr(found_maintaianance,attr,value)
+                    else:
+                        print(f'Attribute {attr} not changeable')
+                db.session.commit()
+                return make_response(jsonify({"Message":"Maintainace updated successfully"}),200)
+                # for attr in request.json:
+                #     setattr(found_maintaianance,attr,request.json[attr])
+                #     db.session.add(found_maintaianance)
+                #     db.session.commit()
+                #     return make_response({"Message":f"Maintainance updated successfully"},200)
             
             elif request.method=="DELETE":
                 db.session.delete(found_maintaianance)
@@ -551,11 +567,21 @@ def staff_by_id(id):
                 return make_response(found_staff.to_dict(),200)
             
             elif request.method=="PATCH":
-                for attr in request.json:
-                    setattr(found_staff,attr,request.json[attr])
-                    db.session.add(found_staff)
-                    db.session.commit()
-                    return make_response({"Message":f"{found_staff.name} updated successfully"},200)
+                data=request.json
+                if not isinstance(data,dict):
+                    return make_response(jsonify({"Errorr":"Dtaa type not allowed"}),415)
+                required=["name","role","contact"]
+                for attr,value in data.items():
+                    if attr in required:
+                        setattr(found_staff,attr,value)
+                    else:print(f"Atrr {attr} is not changeable")
+                db.session.commit()
+                return make_response(jsonify({"Message":f"Staff {found_staff.username} updated successfully"}),200)
+                # for attr in request.json:
+                #     setattr(found_staff,attr,request.json[attr])
+                #     db.session.add(found_staff)
+                #     db.session.commit()
+                #     return make_response({"Message":f"{found_staff.name} updated successfully"},200)
             
             elif request.method=="DELETE":
                 db.session.delete(found_staff)
@@ -630,11 +656,38 @@ def payment_by_id(id):
                 return make_response(found_payment.to_dict(),200)
             
             elif request.method=="PATCH":
-                for attr in request.json:
-                    setattr(found_payment,attr,request.json[attr])
-                    db.session.add(found_payment)
-                    db.session.commit()
-                    return make_response({"Message":f"Paymeent updated successfully"},200)
+                data=request.json
+                required=["title", "tenant_id", "paymentamount", "leaseagreement_id", "paymentmethod", "property_id", "payment_date"]
+                if not isinstance(data,dict):
+                    return make_response(jsonify({"Message":"Datav toe nit allowed"}),400)
+                for attr,values in data.items():
+                    if attr in required:
+                        tenant_id=data.get("tenant_id")
+                        tenant=User.query.filter_by(id=tenant_id).first()
+                        if not tenant:
+                              return make_response({"Error":"User not found"},404)
+                        leaseagreement_id=data.get("leaseagreement_id")
+                        leaseagreement=LeaseAgreement.query.filter_by(id=leaseagreement_id).first()
+                        if not leaseagreement:
+                              return make_response({"Error":"leaseagreement not found"},404)
+                        
+                        property_id=data.get("property_id")
+                        property=Property.query.filter_by(id=property_id).first()
+                        if not property:
+                              return make_response({"Error":"property not found"},404)
+                        try:
+                           payment_date = datetime.strptime(data["payment_date"], "%Y-%m-%d")
+                        except ValueError:
+                           return make_response(jsonify({'Error': "Invalid date format. Use YYYY-MM-DD."}), 400)
+                        data.payment_date=payment_date
+                        setattr(found_payment,attr,values)
+                db.session.commit()
+                return make_response(jsonify({"Message":f"payment updated suceessfully"}),200)
+                # for attr in request.json:
+                #     setattr(found_payment,attr,request.json[attr])
+                #     db.session.add(found_payment)
+                #     db.session.commit()
+                #     return make_response({"Message":f"Paymeent updated successfully"},200)
             
             elif request.method=="DELETE":
                 db.session.delete(found_payment)
@@ -689,11 +742,24 @@ def properties_by_id(id):
                 return make_response(found_property.to_dict(),200)
             
             elif request.method=="PATCH":
-                for attr in request.json:
-                    setattr(found_property,attr,request.json[attr])
-                    db.session.add(found_property)
-                    db.session.commit()
-                    return make_response({"Message":f"{found_property.location} updated successfully"},200)
+                data=request.json
+                if not isinstance(data,dict):
+                    return make_response(jsonify({"Message":"Data type not allowed"}),415)
+                required=["landlord_id","description","status","bedrooms","price","image","size","location","contact"]
+                for attr,values in data.items():
+                    if attr in required:
+                        landlord_id=data["landlord_id"]
+                        landlord=User.query.filter_by(id=landlord_id).first()
+                        if not landlord:
+                            return make_response(jsonify({"Message":"landlord not found"}))
+                        setattr(found_property,attr,values)
+                db.session.commit()
+                return make_response(jsonify({"Message":"Property updated successfully"}),200)
+                # for attr in request.json:
+                #     setattr(found_property,attr,request.json[attr])
+                #     db.session.add(found_property)
+                #     db.session.commit()
+                #     return make_response({"Message":f"{found_property.location} updated successfully"},200)
             
             elif request.method=="DELETE":
                 db.session.delete(found_property)
@@ -758,11 +824,39 @@ def lease_agreements_by_id(id):
                 return make_response(found_lease_agreement.to_dict(),200)
             
             elif request.method=="PATCH":
-                for attr in request.json:
-                    setattr(found_lease_agreement,attr,request.json[attr])
-                    db.session.add(found_lease_agreement)
-                    db.session.commit()
-                    return make_response({"Message":f"{found_lease_agreement.username} updated successfully"},200)
+                        data=request.json
+                        if not isinstance(data,dict):
+                            return make_response(jsonify({"Message":"Data type not allowed"}),415)
+                        required=["username","role","startdate","enddate","tenant_id","rentamount","property_id"]
+               
+                        tenant_id=data["tenant_id"]
+                        tenant =User.query.filter_by(id=tenant_id).first()
+                        if not tenant:
+                            return make_response({"Error":"Tenant not found"},404)                        
+                        
+                        property=Property.query.filter_by(id=data["property_id"]).first()
+                        if not property:
+                            return make_response({"Error":"property not found"},404)
+                        
+                        try:
+                          startdate= datetime.strptime(data["startdate"], "%Y-%m-%d")
+                        except ValueError:
+                           return make_response(jsonify({'Error': "Invalid date format. Use YYYY-MM-DD."}), 400)
+                        
+                        try:
+                          enddate= datetime.strptime(data["enddate"], "%Y-%m-%d")
+                        except ValueError:
+                           return make_response(jsonify({'Error': "Invalid date format. Use YYYY-MM-DD."}), 400)
+                        for attr,values in data.items():
+                            if attr in required:
+                                setattr(found_lease_agreement,attr,values)
+                        db.session.commit()
+                        return make_response(jsonify({"Message":"Lease agreement updated successfully"}),200)
+                # for attr in request.json:
+                #     setattr(found_lease_agreement,attr,request.json[attr])
+                #     db.session.add(found_lease_agreement)
+                #     db.session.commit()
+                #     return make_response({"Message":f"{found_lease_agreement.username} updated successfully"},200)
             
             elif request.method=="DELETE":
                 db.session.delete(found_lease_agreement)
