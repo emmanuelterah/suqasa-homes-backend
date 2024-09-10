@@ -8,9 +8,10 @@ import random
 import vonage
 import re
 from flask_cors import CORS
-from jwt import encode
+# from python-dotenv import load_dotenv
+from jwt import encode,token
 from models.dbmodels import Property,Staff,Payments,LeaseAgreement,Maintenance
-
+from flask_jwt_extended import create_access_token
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///property.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -190,8 +191,8 @@ class Login(Resource):
                 }
 
                 self.send_otp_via_email(user.email, otp)
-
-                return make_response(jsonify({"Message": "OTP sent. Please verify to complete login"}), 200)
+                access_token=create_access_token(identity={"username":user.username,"email":user.email})
+                return make_response(jsonify({"Message": "OTP sent. Please verify to complete login","access_token":access_token}), 200)
             else:
                 return make_response(jsonify({"Error": "Invalid email or password"}), 401)
 
