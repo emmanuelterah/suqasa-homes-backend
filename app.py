@@ -9,7 +9,7 @@ import vonage
 import re
 from flask_cors import CORS
 # from python-dotenv import load_dotenv
-from jwt import encode,token
+# from jwt import encode,token
 from models.dbmodels import Property,Staff,Payments,LeaseAgreement,Maintenance
 from flask_jwt_extended import create_access_token
 app = Flask(__name__)
