@@ -1,0 +1,26 @@
+[project]
+name = "suqasa-homes-api"
+version = "2.0.0"
+description = "Suqasa Homes property management API"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "D", "N", "SIM", "RUF", "ERA", "BLE", "PL"]
+ignore = ["D203", "D213", "PLR0913", "PLR2004", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR2004"]
+"app/models/enums.py" = ["S105"]
+"app/security/password_hasher.py" = ["S105"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

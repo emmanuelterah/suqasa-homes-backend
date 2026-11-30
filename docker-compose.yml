@@ -1,0 +1,99 @@
+name: suqasa-backend
+
+x-api-env: &api-env
+  env_file: .env
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  migrate:
+    <<: *api-env
+    build:
+      context: .
+      target: runtime
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api-env
+    build:
+      context: .
+      target: dev
+    restart: unless-stopped
+    volumes:
+      - ./app:/app/app
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    networks:
+      - default
+      - suqasa
+
+  seed:
+    <<: *api-env
+    build:
+      context: .
+      target: runtime
+    command: ["python", "-m", "scripts.seed"]
+    profiles: ["seed"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  db_test:
+    image: postgres:17-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: suqasa_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d suqasa_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  tests:
+    <<: *api-env
+    build:
+      context: .
+      target: dev
+    profiles: ["test"]
+    command: ["sh", "-c", "ruff check . && python -m scripts.check_style && pytest"]
+    depends_on:
+      db_test:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+
+networks:
+  suqasa:
+    name: suqasa
